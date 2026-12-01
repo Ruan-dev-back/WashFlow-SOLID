@@ -8,8 +8,7 @@ function criarRelatorioService({ atendimentos }) {
     }
     // O MVP atende um lava-rápido no Brasil (America/Sao_Paulo, UTC-3).
     const inicio = new Date(data + 'T00:00:00-03:00');
-    if (Number.isNaN(inicio.getTime()) || inicio.toISOString().slice(0, 10) !==
-        new Date(inicio.getTime() + 3 * 3600000).toISOString().slice(0, 10)) {
+    if (Number.isNaN(inicio.getTime()) || new Date(inicio.getTime() - 3 * 3600000).toISOString().slice(0, 10) !== data) {
       const erro = new Error('Data invalida.'); erro.status = 400; throw erro;
     }
     const fim = new Date(inicio.getTime() + 86400000);
@@ -34,7 +33,7 @@ function criarRelatorioService({ atendimentos }) {
         const nome = item.servico || 'Nao informado';
         contagem[nome] = (contagem[nome] || 0) + 1;
         return contagem;
-      }, {}),
+      }, Object.create(null)),
       historico,
     };
   }

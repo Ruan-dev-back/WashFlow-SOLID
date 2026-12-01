@@ -27,28 +27,28 @@ function criarFilaService({ atendimentos, fluxoStatus, notificacoes, executarMut
 
   async function avancarStatus(id) {
     const { atualizado, finalizado } = await executarMutacao(async (opcoes) => {
-    const atendimento = await atendimentos.buscarPorId(id, opcoes);
-    if (!atendimento) {
-      throw new AppError('Atendimento nao encontrado.', 404);
-    }
+      const atendimento = await atendimentos.buscarPorId(id, opcoes);
+      if (!atendimento) {
+        throw new AppError('Atendimento nao encontrado.', 404);
+      }
 
-    const transicao = fluxoStatus.proximaTransicao(atendimento.status);
-    if (!transicao) {
-      throw new AppError('Este atendimento ja foi finalizado.', 409);
-    }
+      const transicao = fluxoStatus.proximaTransicao(atendimento.status);
+      if (!transicao) {
+        throw new AppError('Este atendimento ja foi finalizado.', 409);
+      }
 
-    // A capacidade documentada e de um carro por vez, por ordem de chegada.
-    const fila = await atendimentos.listarEmAndamento(opcoes);
-    if (!fila.length || fila[0].id !== atendimento.id) {
-      throw new AppError('Finalize o primeiro veiculo da fila antes de avancar outro.', 409);
-    }
-    atendimento.status = transicao.status;
-    if (transicao.horario) atendimento[transicao.horario] = relogio();
+      // A capacidade documentada e de um carro por vez, por ordem de chegada.
+      const fila = await atendimentos.listarEmAndamento(opcoes);
+      if (!fila.length || fila[0].id !== atendimento.id) {
+        throw new AppError('Finalize o primeiro veiculo da fila antes de avancar outro.', 409);
+      }
+      atendimento.status = transicao.status;
+      if (transicao.horario) atendimento[transicao.horario] = relogio();
 
-    // A notificacao e persistida em fila, sem chamada HTTP ao Telegram neste fluxo.
-    await atendimentos.salvar(atendimento, opcoes);
-    const atualizado = await atendimentos.buscarPorId(id, opcoes);
-    return { atualizado, finalizado: transicao.status === 'FINALIZADO' };
+      // A notificacao e persistida em fila, sem chamada HTTP ao Telegram neste fluxo.
+      await atendimentos.salvar(atendimento, opcoes);
+      const atualizado = await atendimentos.buscarPorId(id, opcoes);
+      return { atualizado, finalizado: transicao.status === 'FINALIZADO' };
     });
     if (finalizado && notificacoes) {
       try {

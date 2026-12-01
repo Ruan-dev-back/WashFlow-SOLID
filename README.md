@@ -1,5 +1,7 @@
 # WashFlow
 
+> **Versão de finalização acadêmica:** use [o guia de execução e apresentação](docs/GUIA-APRESENTACAO.md). A versão inclui fila FIFO de um veículo por vez, transações de entrada, índice de atendimento ativo único e testes de concorrência. A integração Telegram substitui o canal WhatsApp/SMS planejado originalmente; aceite e validação externa continuam necessários. As seções históricas abaixo não representam o status atual de todos os módulos.
+
 > **Entrega parcial 27/10/2026:** a branch `feat/entrega-70-telegram` acrescenta relatorios, notificacoes individuais por Telegram com vinculacao por /start, worker de retentativas e CI. Veja [guia de entrega](docs/entrega-70-porcento.md). O conteudo historico abaixo descreve o plano e o escopo anterior; Telegram usa o chat_id vinculado, nunca o telefone ou chat global.
 
 **Sistema de Controle de Fila para Lava Rápido**

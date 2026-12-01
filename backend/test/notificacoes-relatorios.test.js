@@ -82,3 +82,9 @@ test('cada aviso vai somente ao Telegram do cliente correto; sem vinculo permane
   assert.deepEqual(enviados.filter((x) => typeof x === 'object').map((x) => x.chatId), ['chat-A', 'chat-B']);
   assert.deepEqual(pendentes, [3]);
 });
+
+ test('relatorio rejeita datas inexistentes', async () => {
+  const svc = criarRelatorioService({ atendimentos: { listarFinalizadosEntre: async () => assert.fail('data invalida') } });
+  await assert.rejects(svc.consultar('2026-02-30'), { status: 400 });
+  await assert.rejects(svc.consultar('2026-13-01'), { status: 400 });
+});

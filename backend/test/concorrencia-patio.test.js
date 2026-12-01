@@ -2,6 +2,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 process.env.DB_DIALECT = process.env.WASHFLOW_TEST_POSTGRES === '1' ? 'postgres' : 'sqlite';
 process.env.DB_STORAGE = ':memory:';
+if (process.env.WASHFLOW_TEST_POSTGRES === '1' && process.env.DB_NAME !== 'washflow_test') {
+  throw new Error('Teste destrutivo permitido apenas no banco dedicado washflow_test.');
+}
 const { sequelize, Usuario, Servico, Atendimento, Cliente, Veiculo } = require('../src/models');
 const { services } = require('../src/container');
 
