@@ -18,27 +18,40 @@ const INCLUDES = [
   { model: Servico, as: 'servico' },
 ];
 
-const listarEmAndamento = () =>
+const listarEmAndamento = (opcoes = {}) =>
   Atendimento.findAll({
     where: { status: { [Op.in]: STATUS_EM_ANDAMENTO } },
     include: INCLUDES,
-    order: [['horaEntrada', 'ASC']],
+    order: [['horaEntrada', 'ASC'], ['id', 'ASC']],
+    ...opcoes,
   });
 
-const buscarPorId = (id) => Atendimento.findByPk(id, { include: INCLUDES });
+const buscarPorId = (id, opcoes = {}) => Atendimento.findByPk(id, { include: INCLUDES, ...opcoes });
 
 /** Impede que o mesmo veiculo seja colocado duas vezes na fila. */
-const buscarEmAndamentoPorVeiculo = (veiculoId) =>
+const buscarEmAndamentoPorVeiculo = (veiculoId, opcoes = {}) =>
   Atendimento.findOne({
     where: { veiculoId, status: { [Op.in]: STATUS_EM_ANDAMENTO } },
+    ...opcoes,
   });
 
-const criar = (dados) => Atendimento.create(dados);
+const listarFinalizadosEntre = (inicio, fim) =>
+  Atendimento.findAll({
+    where: {
+      status: 'FINALIZADO',
+      horaFim: { [Op.gte]: inicio, [Op.lt]: fim },
+    },
+    include: INCLUDES,
+    order: [['horaFim', 'DESC']],
+  });
 
-const salvar = (atendimento) => atendimento.save();
+const criar = (dados, opcoes = {}) => Atendimento.create(dados, opcoes);
+
+const salvar = (atendimento, opcoes = {}) => atendimento.save(opcoes);
 
 module.exports = {
   listarEmAndamento,
+  listarFinalizadosEntre,
   buscarPorId,
   buscarEmAndamentoPorVeiculo,
   criar,

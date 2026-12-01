@@ -12,8 +12,8 @@ const listar = () =>
 const buscarPorId = (id) =>
   Cliente.findByPk(id, { include: [{ model: Veiculo, as: 'veiculos' }] });
 
-const buscarPorTelefone = (telefone) => Cliente.findOne({ where: { telefone } });
+const buscarPorTelefone = (telefone, opcoes = {}) => Cliente.findOne({ where: { telefone }, ...opcoes });
 
-const criar = (dados) => Cliente.create(dados);
+const criar = (dados, opcoes = {}) => Cliente.create(dados, opcoes);
 
 module.exports = { listar, buscarPorId, buscarPorTelefone, criar };
