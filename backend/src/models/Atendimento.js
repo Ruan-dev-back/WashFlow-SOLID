@@ -5,7 +5,7 @@
  * Nao existe tabela "fila": a fila e a consulta dos atendimentos que ainda
  * nao foram finalizados, ordenados pelo horario de entrada.
  */
-const { DataTypes } = require('sequelize');
+const { DataTypes, Op } = require('sequelize');
 const sequelize = require('../config/database');
 const { STATUS_ATENDIMENTO } = require('../config/constants');
 
@@ -27,7 +27,13 @@ const Atendimento = sequelize.define(
     horaInicio: { type: DataTypes.DATE, allowNull: true },
     horaFim: { type: DataTypes.DATE, allowNull: true },
   },
-  { tableName: 'atendimentos' }
+  {
+    tableName: 'atendimentos',
+    indexes: [{
+      name: 'atendimentos_veiculo_ativo_unico', unique: true,
+      fields: ['veiculo_id'], where: { status: { [Op.ne]: STATUS_ATENDIMENTO.FINALIZADO } },
+    }],
+  }
 );
 
 module.exports = Atendimento;

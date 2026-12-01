@@ -24,6 +24,7 @@ const PROXIMA_ACAO = {
 const fila = ref([]);
 const erro = ref('');
 const carregando = ref(true);
+const alterando = ref(false);
 let temporizador = null;
 
 async function carregar() {
@@ -38,11 +39,15 @@ async function carregar() {
 }
 
 async function avancar(id) {
+  if (alterando.value) return;
+  alterando.value = true;
   try {
     await avancarStatus(id);
     await carregar();
   } catch (e) {
     erro.value = e.message;
+  } finally {
+    alterando.value = false;
   }
 }
 
@@ -99,7 +104,7 @@ onUnmounted(() => clearInterval(temporizador));
           </td>
           <td>~{{ item.tempoEsperaEstimadoMinutos }} min</td>
           <td>
-            <button class="avancar" @click="avancar(item.id)">
+            <button class="avancar" :disabled="alterando || item.posicao !== 1" @click="avancar(item.id)">
               {{ PROXIMA_ACAO[item.status] }}
             </button>
           </td>

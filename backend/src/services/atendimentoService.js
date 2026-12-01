@@ -21,44 +21,45 @@ const { normalizarPlaca } = require('../domain/placa');
  * atendimentos: import('../ports/atendimentoRepositoryPort').AtendimentoEntradaPort,
  * fila: import('../ports/filaConsultaPort').FilaConsultaPort}} deps
  */
-function criarAtendimentoService({ clientes, veiculos, servicos, atendimentos, fila }) {
+function criarAtendimentoService({ clientes, veiculos, servicos, atendimentos, fila, executarMutacao = (fn) => fn({}) }) {
   async function registrarEntrada(
     { placa, modelo, cor, nomeCliente, telefone, servicoId },
     usuarioId
   ) {
+    return executarMutacao(async (opcoes) => {
     const placaNormalizada = normalizarPlaca(placa);
-    let veiculo = await veiculos.buscarPorPlaca(placaNormalizada);
+    let veiculo = await veiculos.buscarPorPlaca(placaNormalizada, opcoes);
 
-    const servico = await servicos.buscarPorId(servicoId);
+    const servico = await servicos.buscarPorId(servicoId, opcoes);
     if (!servico || !servico.ativo) {
       throw new AppError('Servico nao encontrado.', 404);
     }
 
     if (veiculo) {
-      const jaNaFila = await atendimentos.buscarEmAndamentoPorVeiculo(veiculo.id);
+      const jaNaFila = await atendimentos.buscarEmAndamentoPorVeiculo(veiculo.id, opcoes);
       if (jaNaFila) {
         throw new AppError(`O veiculo ${placaNormalizada} ja esta na fila.`, 409);
       }
     } else {
-      let cliente = await clientes.buscarPorTelefone(telefone);
+      let cliente = await clientes.buscarPorTelefone(telefone, opcoes);
       if (!cliente) {
-        cliente = await clientes.criar({ nome: nomeCliente, telefone });
+        cliente = await clientes.criar({ nome: nomeCliente, telefone }, opcoes);
       }
       veiculo = await veiculos.criar({
         placa: placaNormalizada,
         modelo,
         cor,
         clienteId: cliente.id,
-      });
+      }, opcoes);
     }
 
     const criado = await atendimentos.criar({
       veiculoId: veiculo.id,
       servicoId: servico.id,
       usuarioId,
-    });
-    const atendimento = await atendimentos.buscarPorId(criado.id);
-    const itemFila = (await fila.consultarFila()).find((item) => item.id === criado.id);
+    }, opcoes);
+    const atendimento = await atendimentos.buscarPorId(criado.id, opcoes);
+    const itemFila = (await fila.consultarFila(opcoes)).find((item) => item.id === criado.id);
 
     // Mantem os campos antigos da resposta e acrescenta a previsao do painel.
     const dados = atendimento.toJSON ? atendimento.toJSON() : atendimento;
@@ -69,6 +70,7 @@ function criarAtendimentoService({ clientes, veiculos, servicos, atendimentos, f
         ? itemFila.tempoEsperaEstimadoMinutos
         : null,
     };
+    });
   }
 
   return { registrarEntrada };

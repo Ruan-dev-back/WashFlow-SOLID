@@ -56,6 +56,7 @@ test('consulta ou cadastra veiculo, cria atendimento e informa fila sem duplicar
     assert.equal(await Cliente.count(), 2);
     assert.equal(await Veiculo.count(), 2);
 
+    await assert.rejects(filaService.avancarStatus(segundo.id), { status: 409 });
     await filaService.avancarStatus(primeiro.id);
     await filaService.avancarStatus(primeiro.id);
     await filaService.avancarStatus(primeiro.id);

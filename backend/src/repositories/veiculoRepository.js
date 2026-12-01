@@ -9,12 +9,13 @@ const listar = () =>
     order: [['placa', 'ASC']],
   });
 
-const buscarPorPlaca = (placa) =>
+const buscarPorPlaca = (placa, opcoes = {}) =>
   Veiculo.findOne({
     where: { placa },
+    ...opcoes,
     include: [{ model: Cliente, as: 'cliente' }],
   });
 
-const criar = (dados) => Veiculo.create(dados);
+const criar = (dados, opcoes = {}) => Veiculo.create(dados, opcoes);
 
 module.exports = { listar, buscarPorPlaca, criar };

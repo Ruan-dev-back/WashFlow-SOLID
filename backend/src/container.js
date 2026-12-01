@@ -1,4 +1,7 @@
 /** Composition Root: unica montagem das implementacoes concretas da API. */
+const { sequelize } = require('./models');
+const { criarExecutorMutacao } = require('./infrastructure/persistence/executorMutacao');
+const executarMutacao = criarExecutorMutacao(sequelize);
 const clienteRepository = require('./repositories/clienteRepository');
 const veiculoRepository = require('./repositories/veiculoRepository');
 const servicoRepository = require('./repositories/servicoRepository');
@@ -51,6 +54,7 @@ const fila = criarFilaService({
   atendimentos: atendimentoRepository,
   fluxoStatus: fluxoStatusPadrao,
   notificacoes,
+  executarMutacao,
 });
 
 const services = {
@@ -65,6 +69,7 @@ const services = {
     servicos: servicoRepository,
     atendimentos: atendimentoRepository,
     fila,
+    executarMutacao,
   }),
   fila,
   notificacoes,

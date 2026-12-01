@@ -100,6 +100,7 @@ test('transicoes preservam ordem e registram somente os horarios previstos', asy
     fluxoStatus: fluxoStatusPadrao,
     relogio: () => horas.shift(),
     atendimentos: {
+      listarEmAndamento: async () => [registro],
       buscarPorId: async () => registro,
       salvar: async () => registro,
     },
